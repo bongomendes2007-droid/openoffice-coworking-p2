@@ -9,6 +9,13 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
     <link rel="stylesheet" th:href="@{/css/publico.css}">
+    <style th:with="t=${@espacoConfig.tema}" th:inline="css">
+        :root {
+            --p-fundo: [(${t.siteFundo})]; --p-fundo-2: [(${t.siteFundo2})]; --p-cartao: [(${t.siteCartao})];
+            --p-linha: [(${t.siteLinha})]; --p-suave: [(${t.siteSuave})]; --p-acento: [(${t.destaque})];
+            --p-sobre-acento: [(${t.textoSobreDestaque})]; --p-laje: [(${t.siteLaje})]; --p-corredor: [(${t.siteCorredor})];
+        }
+    </style>
 </head>
 <body>
 <header th:fragment="topo" class="topo-p">

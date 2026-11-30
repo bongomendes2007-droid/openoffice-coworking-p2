@@ -23,6 +23,7 @@ public class EspacoConfig {
     private final BigDecimal precoEnderecoFiscal;
     private final BigDecimal precoPlanoFlexivel;
     private final String informacoesExtras;
+    private final br.com.openoffice.util.Tema tema;
 
     public EspacoConfig(@Value("${espaco.nome:OpenOffice Coworking}") String nome,
                         @Value("${espaco.sigla:OO}") String sigla,
@@ -32,7 +33,9 @@ public class EspacoConfig {
                         @Value("${espaco.preco.endereco-comercial:79.90}") BigDecimal precoEnderecoComercial,
                         @Value("${espaco.preco.endereco-fiscal:119.90}") BigDecimal precoEnderecoFiscal,
                         @Value("${espaco.preco.plano-flexivel:299.90}") BigDecimal precoPlanoFlexivel,
-                        @Value("${espaco.informacoes-extras:}") String informacoesExtras) {
+                        @Value("${espaco.informacoes-extras:}") String informacoesExtras,
+                        @Value("${espaco.cor.primaria:#1f6f5c}") String corPrimaria,
+                        @Value("${espaco.cor.destaque:#c98a1b}") String corDestaque) {
         this.nome = corrigirAcentos(nome);
         this.sigla = corrigirAcentos(sigla);
         this.endereco = corrigirAcentos(endereco);
@@ -42,6 +45,12 @@ public class EspacoConfig {
         this.precoEnderecoFiscal = precoEnderecoFiscal;
         this.precoPlanoFlexivel = precoPlanoFlexivel;
         this.informacoesExtras = corrigirAcentos(informacoesExtras);
+        this.tema = new br.com.openoffice.util.Tema(corPrimaria, corDestaque);
+    }
+
+    /** Cores da marca do cliente (e os tons calculados a partir delas). */
+    public br.com.openoffice.util.Tema getTema() {
+        return tema;
     }
 
     /**

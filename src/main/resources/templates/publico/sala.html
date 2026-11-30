@@ -15,8 +15,8 @@
                         <video th:if="${midias[0].video}" th:src="${midias[0].url}" controls playsinline muted autoplay loop></video>
                         <img th:unless="${midias[0].video}" th:src="${midias[0].url}" th:alt="'Foto: ' + ${sala.nome}">
                     </th:block>
-                    <div th:if="${#lists.isEmpty(midias)}" class="vazio-midia" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--p-suave);text-align:center;padding:20px;background:linear-gradient(135deg,#22352e,#0f1715)">
-                        <div><i class="bi bi-camera" style="font-size:40px;color:rgba(232,176,74,.6)"></i><p>As fotos e os vídeos desta sala aparecem aqui assim que forem enviados pelo painel do espaço.</p></div>
+                    <div th:if="${#lists.isEmpty(midias)}" class="vazio-midia" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--p-suave);text-align:center;padding:20px;background:linear-gradient(135deg,var(--p-cartao),var(--p-fundo))">
+                        <div><i class="bi bi-camera" style="font-size:40px;color:var(--p-acento)"></i><p>As fotos e os vídeos desta sala aparecem aqui assim que forem enviados pelo painel do espaço.</p></div>
                     </div>
                 </div>
                 <div class="miniaturas" th:if="${#lists.size(midias) > 1}">

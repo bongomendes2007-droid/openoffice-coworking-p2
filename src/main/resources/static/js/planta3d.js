@@ -48,10 +48,17 @@ const preenchimento = new THREE.DirectionalLight(0x9fd6ff, 0.5);
 preenchimento.position.set(-20, 14, -10);
 cena.add(preenchimento);
 
+// ---------- Cores da marca (vêm das variáveis CSS do tema) ----------
+const estilo = getComputedStyle(document.documentElement);
+const corCss = (nome, padrao) => {
+    const v = estilo.getPropertyValue(nome).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? new THREE.Color(v).getHex() : padrao;
+};
+
 // ---------- Materiais ----------
 const mat = {
-    laje: new THREE.MeshStandardMaterial({ color: 0x1c2824, roughness: 0.95 }),
-    corredor: new THREE.MeshStandardMaterial({ color: 0x2b3a35, roughness: 0.9 }),
+    laje: new THREE.MeshStandardMaterial({ color: corCss('--p-laje', 0x1c2824), roughness: 0.95 }),
+    corredor: new THREE.MeshStandardMaterial({ color: corCss('--p-corredor', 0x2b3a35), roughness: 0.9 }),
     parede: new THREE.MeshStandardMaterial({ color: 0xe7ebe8, roughness: 0.85 }),
     vidro: new THREE.MeshStandardMaterial({ color: 0x9fd6c8, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.22 }),
     madeira: new THREE.MeshStandardMaterial({ color: 0xb9895c, roughness: 0.6 }),
@@ -62,7 +69,7 @@ const mat = {
     vaso: new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.7 }),
     sofa: new THREE.MeshStandardMaterial({ color: 0x6f7f9a, roughness: 0.9 }),
 };
-const CORES_PISO = { livre: 0x2a7a63, ocupado: 0x4a5552, vip: 0x5a4a82, escolhido: 0xe8b04a };
+const CORES_PISO = { livre: 0x2a7a63, ocupado: 0x4a5552, vip: 0x5a4a82, escolhido: corCss('--p-acento', 0xe8b04a) };
 
 function caixa(w, h, d, material, x, y, z, grupo) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);

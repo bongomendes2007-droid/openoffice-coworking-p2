@@ -8,6 +8,36 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
     <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <style th:with="t=${@espacoConfig.tema}" th:inline="css">
+        :root {
+            --oo-verde: [(${t.primaria})]; --oo-verde-escuro: [(${t.primariaEscura})]; --oo-verde-claro: [(${t.primariaClara})];
+            --oo-fundo: [(${t.fundoPainel})]; --oo-linha: [(${t.linhaPainel})];
+            --oo-ambar: [(${t.destaque})]; --oo-ambar-claro: [(${t.destaqueClaro})];
+            --oo-sobre-verde: [(${t.textoSobrePrimaria})]; --oo-sobre-ambar: [(${t.textoSobreDestaque})];
+            --bs-primary: [(${t.primaria})]; --bs-primary-rgb: [(${t.primariaRgb})];
+            --bs-link-color: [(${t.primaria})]; --bs-link-color-rgb: [(${t.primariaRgb})]; --bs-link-hover-color: [(${t.primariaEscura})];
+            --bs-border-color: [(${t.linhaPainel})];
+        }
+        .btn-primary { --bs-btn-bg: var(--oo-verde); --bs-btn-border-color: var(--oo-verde); --bs-btn-color: var(--oo-sobre-verde);
+            --bs-btn-hover-bg: var(--oo-verde-escuro); --bs-btn-hover-border-color: var(--oo-verde-escuro); --bs-btn-hover-color: var(--oo-sobre-verde);
+            --bs-btn-active-bg: var(--oo-verde-escuro); --bs-btn-active-border-color: var(--oo-verde-escuro); }
+        .btn-outline-primary { --bs-btn-color: var(--oo-verde); --bs-btn-border-color: var(--oo-verde);
+            --bs-btn-hover-bg: var(--oo-verde); --bs-btn-hover-border-color: var(--oo-verde); --bs-btn-hover-color: var(--oo-sobre-verde);
+            --bs-btn-active-bg: var(--oo-verde-escuro); }
+        .marca-icone { background: var(--oo-verde) !important; color: var(--oo-ambar) !important; }
+        .acesso-lado .marca-icone { background: var(--oo-ambar) !important; color: var(--oo-verde) !important; }
+        .acesso-lado { background: var(--oo-verde); }
+        .painel-faixa { border-left-color: var(--oo-ambar); }
+        .barra .nav-link.active { color: var(--oo-verde); background: var(--oo-verde-claro); box-shadow: inset 0 -2px 0 var(--oo-ambar); }
+        .form-control:focus, .form-select:focus { border-color: var(--oo-verde); box-shadow: 0 0 0 .2rem rgba([(${t.primariaRgb})], .15); }
+        .celula.livre:hover { outline-color: var(--oo-verde); }
+        .celula.minha { background: var(--oo-verde); }
+        .celula { background: var(--oo-verde-claro); }
+        .celula.livre:hover { background: color-mix(in srgb, var(--oo-verde) 28%, white); }
+        .legenda .l-livre::before { background: var(--oo-verde-claro); border-color: var(--oo-linha); }
+        .legenda .l-minha::before { background: var(--oo-verde); }
+        .usuario-menu .btn { white-space: nowrap; }
+    </style>
 </head>
 <body>
 
