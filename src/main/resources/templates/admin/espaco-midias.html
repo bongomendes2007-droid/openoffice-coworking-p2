@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fotos e vídeos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container-xl pagina">
+    <div class="cabecalho">
+        <div><h1 th:text="'Fotos e vídeos · ' + ${espaco.nome}">Fotos</h1>
+            <p>O que você enviar aqui aparece no site de reservas, na planta 3D e na página da sala.</p></div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary" th:href="@{/reservar/sala/{id}(id=${espaco.id})}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Ver no site</a>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/espacos}"><i class="bi bi-arrow-left"></i> Espaços</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <section class="cartao mb-3">
+        <div class="cartao-titulo"><h2>Enviar arquivos</h2></div>
+        <form th:action="@{/admin/espacos/{id}/midias(id=${espaco.id})}" method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-end">
+            <div class="flex-grow-1">
+                <label class="form-label" for="arquivos">Fotos (JPG, PNG, WEBP) ou vídeos (MP4, WEBM), até 200 MB cada</label>
+                <input class="form-control" type="file" id="arquivos" name="arquivos" multiple accept="image/*,video/mp4,video/webm,video/quicktime" required>
+            </div>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-cloud-upload"></i> Enviar</button>
+        </form>
+        <p class="form-text mb-0">Dica: a primeira foto vira a capa da sala. Vídeos curtos (10 a 30 segundos) passeando pela sala funcionam melhor.</p>
+    </section>
+    <section class="cartao">
+        <div class="cartao-titulo"><h2>Galeria</h2><span class="selo selo-info" th:text="${#lists.size(espaco.midias)}">0</span></div>
+        <div th:if="${#lists.isEmpty(espaco.midias)}" class="vazio"><i class="bi bi-images"></i>Nenhuma foto ou vídeo ainda.</div>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3" th:each="m, st : ${espaco.midias}">
+                <div class="border rounded overflow-hidden bg-light">
+                    <video th:if="${T(br.com.openoffice.model.espaco.Espaco).isVideo(m)}" th:src="@{/midia/{e}/{a}(e=${espaco.id},a=${m})}" class="w-100" style="aspect-ratio:16/10;object-fit:cover" controls muted preload="metadata"></video>
+                    <img th:unless="${T(br.com.openoffice.model.espaco.Espaco).isVideo(m)}" th:src="@{/midia/{e}/{a}(e=${espaco.id},a=${m})}" class="w-100" style="aspect-ratio:16/10;object-fit:cover" alt="Foto do espaço">
+                    <div class="d-flex justify-content-between align-items-center p-2">
+                        <span class="small text-secondary" th:text="${st.first} ? 'Capa' : '#' + ${st.count}">Capa</span>
+                        <form th:action="@{/admin/espacos/{id}/midias/remover(id=${espaco.id})}" method="post"
+                              onsubmit="return confirm('Remover este arquivo da galeria?');">
+                            <input type="hidden" name="arquivo" th:value="${m}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Remover</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

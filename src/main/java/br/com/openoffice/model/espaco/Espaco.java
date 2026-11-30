@@ -32,6 +32,7 @@ public abstract class Espaco extends Entidade {
     private int capacidade;
     private String descricao;
     private boolean ativo = true;
+    private java.util.List<String> midias;
 
     protected Espaco() {
     }
@@ -61,10 +62,39 @@ public abstract class Espaco extends Entidade {
      * A sala privada sobrescreve este método para exigir também o plano VIP.
      */
     public void validarAcesso(Membro membro, LocalDate hoje) {
-        if (!membro.temPlanoAtivo(hoje)) {
-            throw new PlanoInativoException("Você precisa de um plano ativo para reservar espaços. "
-                    + "Assine ou renove um plano na página \"Meu plano\".");
+        if (!membro.temPlanoAtivo(hoje) && !permiteAvulso()) {
+            throw new PlanoInativoException(getTipo().getDescricao() + " é exclusiva para quem tem plano. "
+                    + "Assine um plano na página \"Meu plano\" ou escolha uma sala de reunião, que pode ser "
+                    + "reservada avulsa, pagando por hora.");
         }
+    }
+
+    /** Espaços que quem não tem plano pode reservar pagando por hora (reserva avulsa). */
+    public boolean permiteAvulso() {
+        return false;
+    }
+
+    /** Fotos e vídeos do espaço (nomes dos arquivos guardados na pasta de mídia). */
+    public java.util.List<String> getMidias() {
+        return midias == null ? java.util.List.of() : java.util.List.copyOf(midias);
+    }
+
+    public void adicionarMidia(String arquivo) {
+        if (midias == null) {
+            midias = new java.util.ArrayList<>();
+        }
+        midias.add(arquivo);
+    }
+
+    public void removerMidia(String arquivo) {
+        if (midias != null) {
+            midias.remove(arquivo);
+        }
+    }
+
+    public static boolean isVideo(String arquivo) {
+        String a = arquivo == null ? "" : arquivo.toLowerCase();
+        return a.endsWith(".mp4") || a.endsWith(".webm") || a.endsWith(".mov");
     }
 
     /** Indica se o espaço pode receber eventos e workshops. */

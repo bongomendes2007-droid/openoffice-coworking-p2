@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{publico/fragmentos :: cabeca('Confirmar reserva')}"></head>
+<body>
+<header th:replace="~{publico/fragmentos :: topo}"></header>
+<main class="pagina-sala">
+    <div class="envoltorio">
+        <a class="voltar-p" th:href="@{/reservar/sala/{id}(id=${sala.id}, data=${pendente.data})}"><i class="bi bi-arrow-left"></i> Alterar horário</a>
+        <div class="caixa-confirmar">
+            <div><span class="rotulo-p">Quase lá</span><h1 style="font-size:30px">Confirme sua reserva</h1></div>
+            <dl class="linhas-resumo">
+                <dt>Sala</dt><dd th:text="${sala.nome}">Sala</dd>
+                <dt>Dia</dt><dd th:text="${@fmt.diaSemana(pendente.data)}">dia</dd>
+                <dt>Horário</dt><dd th:text="'Das ' + ${pendente.inicio} + 'h às ' + ${pendente.fim} + 'h'">h</dd>
+                <dt>Pessoas</dt><dd th:text="${pendente.participantes}">1</dd>
+                <dt>Valor</dt><dd th:text="${estimativa.total().signum() == 0} ? 'Incluído no plano' : ${@fmt.moeda(estimativa.total())}">R$</dd>
+            </dl>
+            <p class="suave" th:text="${regra}">regra</p>
+            <div th:if="${erro}" class="aviso-p" th:text="${erro}">erro</div>
+            <div th:if="${erro}" style="display:flex;gap:10px;flex-wrap:wrap">
+                <a class="botao-p fantasma" th:href="@{/reservar}">Escolher outra sala</a>
+                <a th:if="${usuarioLogado != null and usuarioLogado.perfil.name() == 'MEMBRO'}" class="botao-p primario" th:href="@{/membro/plano}">Ver planos</a>
+            </div>
+            <th:block th:if="${usuarioLogado == null}">
+                <div class="ok-p">Seu horário está separado. Para confirmar e pagar, entre na sua conta ou crie uma agora: você volta direto para cá.</div>
+                <div class="escolhas-login">
+                    <a th:href="@{/login(voltar='/reservar/confirmar')}"><b><i class="bi bi-person-check"></i> Já tenho conta</b><span class="suave">Entrar com e-mail e senha</span></a>
+                    <a th:href="@{/cadastro(voltar='/reservar/confirmar')}"><b><i class="bi bi-person-plus"></i> Primeira vez</b><span class="suave">Criar conta em 1 minuto</span></a>
+                </div>
+            </th:block>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{publico/fragmentos :: rodape}"></footer>
+</body>
+</html>

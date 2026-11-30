@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{publico/fragmentos :: cabeca('Reservar sala')}"></head>
+<body>
+<header th:replace="~{publico/fragmentos :: topo}"></header>
+
+<section class="palco3d" aria-label="Planta 3D do espaço">
+    <div id="cena" th:attr="data-data=${data}"></div>
+
+    <div class="sobre-cena">
+        <div class="envoltorio">
+            <div class="chamada">
+                <span class="rotulo-p">Reserve sem complicação</span>
+                <h1>Escolha sua sala <em>andando pelo espaço</em></h1>
+                <p>Gire a planta, clique numa sala e veja fotos, vídeos e os horários livres. Você só cria a conta na hora de confirmar.</p>
+                <nav class="dias" aria-label="Escolher o dia">
+                    <a th:each="d, st : ${dias}" class="chip-dia" th:classappend="${d.equals(data)} ? 'ativo'"
+                       th:href="@{/reservar(data=${d})}" th:attr="aria-current=${d.equals(data)} ? 'date' : null">
+                        <span th:text="${st.index == 0} ? 'Hoje' : (${st.index == 1} ? 'Amanhã' : ${#strings.substring(@fmt.diaSemana(d), 0, 3)})">Hoje</span>
+                        <b th:text="${d.dayOfMonth}">30</b>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <aside class="painel-sala" id="painel-sala" aria-live="polite">
+        <button class="fechar-painel" type="button" data-acao="fechar" aria-label="Fechar"><i class="bi bi-x"></i></button>
+        <div class="painel-midia" data-campo="midia"></div>
+        <div class="miniaturas" data-campo="miniaturas"></div>
+        <div class="painel-corpo">
+            <span class="rotulo-p" data-campo="tipo">Sala</span>
+            <h2 data-campo="nome">Sala</h2>
+            <p class="suave" data-campo="descricao"></p>
+            <div class="fatos" data-campo="fatos"></div>
+            <div>
+                <div class="rotulo-p" style="margin-bottom:6px">Horários livres neste dia</div>
+                <div class="horas-livres" data-campo="horas"></div>
+            </div>
+            <a class="botao-p primario" data-campo="link" href="#"><i class="bi bi-calendar-check"></i> Ver sala e reservar</a>
+        </div>
+    </aside>
+
+    <div class="legenda-p" aria-hidden="true">
+        <span><i style="background:var(--p-livre)"></i>Livre agora</span>
+        <span><i style="background:var(--p-ocupado)"></i>Em uso agora</span>
+        <span><i style="background:var(--p-vip)"></i>Exclusiva VIP</span>
+    </div>
+    <div class="dica-3d"><i class="bi bi-arrows-move"></i> Arraste para girar · role para aproximar · clique numa sala</div>
+</section>
+
+<section class="secao-p">
+    <div class="envoltorio">
+        <div class="titulo-secao">
+            <span class="rotulo-p" th:text="'Disponibilidade · ' + ${@fmt.diaSemana(data)}">Disponibilidade</span>
+            <h2>Todos os espaços</h2>
+        </div>
+        <div class="grade-salas">
+            <a th:each="e : ${espacos}" class="cartao-sala" th:href="@{/reservar/sala/{id}(id=${e.id}, data=${data})}">
+                <div class="capa">
+                    <th:block th:if="${!#lists.isEmpty(e.midias)}">
+                        <video th:if="${e.midias[0].video}" th:src="${e.midias[0].url}" muted playsinline preload="metadata"></video>
+                        <img th:unless="${e.midias[0].video}" th:src="${e.midias[0].url}" th:alt="'Foto: ' + ${e.nome}" loading="lazy">
+                    </th:block>
+                    <i th:if="${#lists.isEmpty(e.midias)}" class="bi icone-capa"
+                       th:classappend="${e.tipo == 'SALA_REUNIAO'} ? 'bi-people' : (${e.tipo == 'SALA_PRIVADA'} ? 'bi-door-closed' : (${e.tipo == 'AUDITORIO'} ? 'bi-easel2' : 'bi-laptop'))"></i>
+                    <span class="selo-capa" th:classappend="${#lists.isEmpty(e.livres)} ? 'ocupado' : 'livre'"
+                          th:text="${#lists.isEmpty(e.livres)} ? 'Sem horário livre' : ${#lists.size(e.livres)} + ' horários livres'">livre</span>
+                </div>
+                <div class="cartao-corpo">
+                    <span class="rotulo-p" th:text="${e.tipoDescricao}">Sala</span>
+                    <h3 th:text="${e.nome}">Sala</h3>
+                    <span class="preco" th:text="${e.preco}">R$</span>
+                    <span class="suave" th:text="'Até ' + ${e.capacidade} + (${e.capacidade} == 1 ? ' pessoa · ' : ' pessoas · ') + ${e.regra}">regra</span>
+                    <span style="margin-top:auto;padding-top:8px;display:flex;gap:14px;font-size:13.5px">
+                        <span>Ver detalhes <i class="bi bi-arrow-right"></i></span>
+                        <span role="button" tabindex="0" th:attr="data-ver-3d=${e.id}" style="color:var(--p-suave)"><i class="bi bi-box"></i> Ver na planta 3D</span>
+                    </span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="secao-p">
+    <div class="envoltorio">
+        <div class="titulo-secao"><span class="rotulo-p">Como funciona</span><h2>Três passos até a sua sala</h2></div>
+        <div class="passos">
+            <div class="passo"><h3>Escolha a sala e o horário</h3><p class="suave">Explore a planta, veja fotos e vídeos e toque num horário livre. Sem login.</p></div>
+            <div class="passo"><h3>Entre ou crie a conta</h3><p class="suave">Só na hora de confirmar. Leva um minuto, e você volta direto para a sua reserva.</p></div>
+            <div class="passo"><h3>Pague e receba no WhatsApp</h3><p class="suave">Pix ou cartão. A confirmação chega no seu WhatsApp, com lembrete antes do horário.</p></div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{publico/fragmentos :: rodape}"></footer>
+
+<script type="application/json" id="dados-espacos" th:utext="${dadosJson}">[]</script>
+<script type="importmap" th:inline="none">
+    { "imports": {
+        "three": "/webjars/three/0.169.0/build/three.module.js",
+        "three/addons/": "/webjars/three/0.169.0/examples/jsm/"
+    } }
+</script>
+<script type="module" th:src="@{/js/planta3d.js}"></script>
+</body>
+</html>

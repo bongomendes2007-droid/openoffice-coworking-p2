@@ -26,6 +26,7 @@
                     </td>
                     <td><span class="selo" th:classappend="${e.ativo} ? 'selo-ok' : 'selo-neutro'" th:text="${e.ativo} ? 'Ativo' : 'Desativado'">Ativo</span></td>
                     <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/espacos/{id}/midias(id=${e.id})}"><i class="bi bi-images"></i> Fotos e vídeos <span class="badge text-bg-light" th:text="${#lists.size(e.midias)}">0</span></a>
                         <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/espacos/{id}/editar(id=${e.id})}">Editar</a>
                         <form class="d-inline" th:action="@{/admin/espacos/{id}/ativo(id=${e.id})}" method="post"
                               th:attr="data-confirmar=${e.ativo} ? 'Desativar este espaço para novas reservas?' : 'Ativar este espaço?'">

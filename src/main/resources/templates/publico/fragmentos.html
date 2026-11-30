@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeca(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title th:text="${titulo} + ' · ' + ${nomeEspaco}">Reservas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/publico.css}">
+</head>
+<body>
+<header th:fragment="topo" class="topo-p">
+    <div class="envoltorio">
+        <a class="marca-p" th:href="@{/reservar}"><span class="icone" th:text="${siglaEspaco}">b</span><span th:text="${nomeEspaco}">Coworking</span></a>
+        <div class="acoes-topo">
+            <a th:if="${usuarioLogado == null}" class="botao-p fantasma" th:href="@{/login(voltar='/reservar')}"><i class="bi bi-person"></i> Entrar</a>
+            <a th:if="${usuarioLogado != null}" class="botao-p fantasma" th:href="${usuarioLogado.paginaInicial}"><i class="bi bi-person-check"></i> <span th:text="${usuarioLogado.primeiroNome}">Ana</span></a>
+        </div>
+    </div>
+</header>
+<footer th:fragment="rodape" class="rodape-p">
+    <div class="envoltorio">
+        <span th:text="${nomeEspaco}">Coworking</span>
+        <span th:text="${@espacoConfig.endereco}">Endereço</span>
+        <span th:text="${@espacoConfig.horario}">Horário</span>
+    </div>
+</footer>
+</body>
+</html>

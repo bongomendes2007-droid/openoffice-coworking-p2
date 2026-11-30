@@ -98,6 +98,7 @@ public class ReservaController {
         Membro membro = sessao.membro(session);
         try {
             Reserva reserva = reservas.reservar(membro, form.paraSolicitacao(), form.getPagamento());
+            session.removeAttribute("reservaPendente");
             redirect.addFlashAttribute("sucesso", "Reserva " + reserva.getId() + " confirmada: "
                     + reserva.getEspacoNome() + " em " + Formatador.dataHora(reserva.getInicio()) + ".");
             return "redirect:/membro/reservas";

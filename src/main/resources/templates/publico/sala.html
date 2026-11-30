@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{publico/fragmentos :: cabeca(${sala.nome})}"></head>
+<body>
+<header th:replace="~{publico/fragmentos :: topo}"></header>
+
+<main class="pagina-sala">
+    <div class="envoltorio">
+        <a class="voltar-p" th:href="@{/reservar(data=${data})} + '#sala-' + ${sala.id}"><i class="bi bi-arrow-left"></i> Voltar para a planta</a>
+        <div th:if="${erro}" class="aviso-p" style="margin-bottom:14px" th:text="${erro}">erro</div>
+        <div class="layout-sala">
+            <div class="galeria">
+                <div class="principal" id="principal">
+                    <th:block th:if="${!#lists.isEmpty(midias)}">
+                        <video th:if="${midias[0].video}" th:src="${midias[0].url}" controls playsinline muted autoplay loop></video>
+                        <img th:unless="${midias[0].video}" th:src="${midias[0].url}" th:alt="'Foto: ' + ${sala.nome}">
+                    </th:block>
+                    <div th:if="${#lists.isEmpty(midias)}" class="vazio-midia" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--p-suave);text-align:center;padding:20px;background:linear-gradient(135deg,#22352e,#0f1715)">
+                        <div><i class="bi bi-camera" style="font-size:40px;color:rgba(232,176,74,.6)"></i><p>As fotos e os vídeos desta sala aparecem aqui assim que forem enviados pelo painel do espaço.</p></div>
+                    </div>
+                </div>
+                <div class="miniaturas" th:if="${#lists.size(midias) > 1}">
+                    <button th:each="m, st : ${midias}" type="button" th:classappend="${st.first} ? 'ativo'"
+                            th:attr="data-url=${m.url},data-video=${m.video},aria-label=(${m.video} ? 'Vídeo ' : 'Foto ') + ${st.count}">
+                        <video th:if="${m.video}" th:src="${m.url}" muted preload="metadata"></video>
+                        <span th:if="${m.video}" class="play">▶</span>
+                        <img th:unless="${m.video}" th:src="${m.url}" alt="" loading="lazy">
+                    </button>
+                </div>
+                <div class="fatos" style="margin-top:6px">
+                    <span class="fato destaque" th:text="${preco}">R$</span>
+                    <span class="fato" th:text="'Até ' + ${sala.capacidade} + (${sala.capacidade} == 1 ? ' pessoa' : ' pessoas')">8</span>
+                    <span class="fato" th:text="${regra}">regra</span>
+                </div>
+                <p class="suave" th:text="${sala.descricao}">descrição</p>
+            </div>
+
+            <form class="cartao-reserva" th:action="@{/reservar/sala/{id}(id=${sala.id})}" method="post" id="form-reserva">
+                <div>
+                    <span class="rotulo-p" th:text="${sala.tipo.descricao}">Sala</span>
+                    <h1 th:text="${sala.nome}">Sala</h1>
+                </div>
+                <nav class="dias" aria-label="Escolher o dia">
+                    <a th:each="d, st : ${dias}" class="chip-dia" th:classappend="${d.equals(data)} ? 'ativo'"
+                       th:href="@{/reservar/sala/{id}(id=${sala.id}, data=${d})}">
+                        <span th:text="${st.index == 0} ? 'Hoje' : (${st.index == 1} ? 'Amanhã' : ${#strings.substring(@fmt.diaSemana(d), 0, 3)})">Hoje</span>
+                        <b th:text="${d.dayOfMonth}">30</b>
+                    </a>
+                </nav>
+                <input type="hidden" name="data" th:value="${data}">
+                <input type="hidden" name="inicio" id="inicio" th:value="${horaInicial}">
+                <div>
+                    <div class="rotulo-p" style="margin-bottom:8px">Horário de início</div>
+                    <div class="grade-horas" id="grade-horas">
+                        <button th:each="h : ${horas}" type="button" class="hora" th:classappend="${h.livre} ? 'livre' : 'ocupada'"
+                                th:disabled="${!h.livre}" th:attr="data-hora=${h.hora}" th:text="${h.hora} + 'h'">8h</button>
+                    </div>
+                    <p th:if="${#lists.isEmpty(livres)}" class="suave" style="margin-top:8px">Sem horário livre neste dia. Escolha outra data acima.</p>
+                </div>
+                <div class="campos-linha">
+                    <label class="campo-p">Duração
+                        <select name="duracao" id="duracao">
+                            <option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option>
+                            <option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option>
+                        </select>
+                    </label>
+                    <label class="campo-p">Pessoas
+                        <input type="number" name="participantes" min="1" th:attr="max=${sala.capacidade}" value="1">
+                    </label>
+                </div>
+                <div class="resumo-escolha" id="resumo"><span id="resumo-texto">Escolha um horário livre</span><b id="resumo-hora"></b></div>
+                <p id="aviso-conflito" class="aviso-p" hidden>Esse período passa por um horário ocupado. Diminua a duração ou escolha outro início.</p>
+                <button class="botao-p primario" type="submit" id="continuar" disabled><i class="bi bi-arrow-right-circle"></i> Continuar para confirmar</button>
+                <p class="suave" style="font-size:13px">Você ainda não paga nada. Na próxima tela, entre ou crie sua conta para confirmar.</p>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{publico/fragmentos :: rodape}"></footer>
+<script th:inline="javascript">
+    (function () {
+        const livres = /*[[${livres}]]*/ [];
+        const grade = document.getElementById('grade-horas');
+        const inicio = document.getElementById('inicio');
+        const duracao = document.getElementById('duracao');
+        const continuar = document.getElementById('continuar');
+        const aviso = document.getElementById('aviso-conflito');
+        const resumoTexto = document.getElementById('resumo-texto');
+        const resumoHora = document.getElementById('resumo-hora');
+
+        function atualizar() {
+            const h = parseInt(inicio.value, 10);
+            const d = parseInt(duracao.value, 10);
+            grade.querySelectorAll('.hora').forEach(function (b) {
+                const x = parseInt(b.dataset.hora, 10);
+                b.classList.toggle('escolhida', !isNaN(h) && x >= h && x < h + d);
+            });
+            if (isNaN(h)) { continuar.disabled = true; return; }
+            let ok = true;
+            for (let x = h; x < h + d; x++) { if (livres.indexOf(x) < 0) { ok = false; } }
+            aviso.hidden = ok;
+            continuar.disabled = !ok;
+            resumoTexto.textContent = 'Das ' + h + 'h às ' + (h + d) + 'h';
+            resumoHora.textContent = d + (d === 1 ? ' hora' : ' horas');
+        }
+        grade.addEventListener('click', function (ev) {
+            const b = ev.target.closest('.hora.livre');
+            if (!b) { return; }
+            inicio.value = b.dataset.hora;
+            atualizar();
+        });
+        duracao.addEventListener('change', atualizar);
+        atualizar();
+
+        const principal = document.getElementById('principal');
+        document.querySelectorAll('.miniaturas button').forEach(function (b) {
+            b.addEventListener('click', function () {
+                document.querySelectorAll('.miniaturas button').forEach(function (x) { x.classList.remove('ativo'); });
+                b.classList.add('ativo');
+                principal.innerHTML = '';
+                const m = document.createElement(b.dataset.video === 'true' ? 'video' : 'img');
+                m.src = b.dataset.url;
+                if (b.dataset.video === 'true') { m.controls = true; m.playsInline = true; m.muted = true; m.autoplay = true; m.loop = true; }
+                else { m.alt = 'Foto da sala'; }
+                principal.appendChild(m);
+            });
+        });
+    })();
+</script>
+</body>
+</html>

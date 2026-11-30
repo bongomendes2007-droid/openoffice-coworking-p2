@@ -120,11 +120,17 @@ class ReservaServiceTest extends BaseIntegracaoTest {
     }
 
     @Test
-    @DisplayName("Sem plano ativo não é possível reservar")
+    @DisplayName("Sem plano: sala de reunião pode ser avulsa (paga por hora); estação e sala privada não")
     void semPlano() {
         Membro semPlano = novoMembro(null);
         Espaco sala = novoEspaco(TipoEspaco.SALA_REUNIAO, 8);
-        assertThatThrownBy(() -> reservas.simular(semPlano, pedido(sala, AMANHA, 9, 10, 2)))
+        assertThat(reservas.simular(semPlano, pedido(sala, AMANHA, 9, 11, 2)).total())
+                .isEqualByComparingTo(new BigDecimal("120.00"));
+        Espaco estacao = novoEspaco(TipoEspaco.ESTACAO, 1);
+        assertThatThrownBy(() -> reservas.simular(semPlano, pedido(estacao, AMANHA, 9, 10, 1)))
+                .isInstanceOf(PlanoInativoException.class);
+        Espaco privada = novoEspaco(TipoEspaco.SALA_PRIVADA, 4);
+        assertThatThrownBy(() -> reservas.simular(semPlano, pedido(privada, AMANHA, 9, 10, 1)))
                 .isInstanceOf(PlanoInativoException.class);
     }
 

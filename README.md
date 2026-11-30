@@ -28,6 +28,10 @@ Além de espaços, reservas, planos, eventos e relatórios, o sistema agora reú
 - **Correspondências** (`/admin/endereco-fiscal/correspondencias`): registro em segundos, aviso no WhatsApp com código de retirada, alerta para correspondência judicial ou fiscal, confirmação de leitura quando a empresa responde e histórico com data e hora de cada etapa.
 - **Simulador do WhatsApp** (`/whatsapp`): para demonstrar o atendimento sem a conta da Meta. Em produção, as mensagens chegam pelo webhook oficial (`/webhook/whatsapp`).
 
+- **Site de reservas com planta 3D** (`/reservar`, sem login): planta 3D interativa do espaço, gerada a partir das salas cadastradas. A pessoa gira, aproxima, clica numa sala e vê fotos, vídeos, preço, capacidade e horários livres. Escolhe dia, início e duração sem conta; o login ou o cadastro só aparece para confirmar e pagar, e depois volta direto para o pagamento.
+- **Reserva avulsa**: salas de reunião e auditório podem ser reservadas por quem não tem plano, pagando por hora. Estações e salas privativas continuam exclusivas de assinantes (privativa, só VIP).
+- **Fotos e vídeos das salas** (`/admin/espacos` → Fotos e vídeos): envio de imagens (JPG, PNG, WEBP) e vídeos (MP4, WEBM) que aparecem na planta 3D e na página da sala.
+
 O nome, o endereço e os preços do coworking são configurados no `.env` (veja `.env.example`).
 
 ## 1. Como executar

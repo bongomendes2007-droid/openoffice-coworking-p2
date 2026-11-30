@@ -38,6 +38,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+        <!-- Planta 3D interativa do site de reservas (servida localmente, funciona sem internet) -->
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>three</artifactId>
+            <version>0.169.0</version>
+        </dependency>
         <!-- IA de atendimento (Claude). Sem chave configurada, o sistema usa respostas por regras. -->
         <dependency>
             <groupId>com.anthropic</groupId>

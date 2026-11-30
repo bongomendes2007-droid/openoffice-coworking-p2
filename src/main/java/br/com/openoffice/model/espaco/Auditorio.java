@@ -36,4 +36,9 @@ public class Auditorio extends Espaco {
     public boolean aceitaEventos() {
         return true;
     }
+
+    @Override
+    public boolean permiteAvulso() {
+        return true;
+    }
 }

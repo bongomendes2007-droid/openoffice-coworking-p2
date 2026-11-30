@@ -109,7 +109,9 @@ public class ReservaService {
 
         espaco.validarAcesso(membro, hoje);
 
-        int dias = membro.getDiasAntecedenciaMaxima(hoje);
+        boolean avulsa = !membro.temPlanoAtivo(hoje) && espaco.permiteAvulso();
+        int dias = avulsa ? br.com.openoffice.enums.TipoPlano.ANTECEDENCIA_PADRAO_DIAS
+                : membro.getDiasAntecedenciaMaxima(hoje);
         LocalDate limite = hoje.plusDays(dias);
         if (pedido.data().isAfter(limite)) {
             String plano = membro.getPlanoAtual(hoje).map(p -> p.getDescricao()).orElse("");
@@ -118,7 +120,7 @@ public class ReservaService {
                     + (membro.isVip(hoje) ? "" : " Membros VIP podem reservar com até 30 dias."));
         }
         LocalDate fimCobertura = membro.getFimDaCobertura().orElse(hoje);
-        if (pedido.data().isAfter(fimCobertura)) {
+        if (!avulsa && pedido.data().isAfter(fimCobertura)) {
             throw new PlanoInativoException("Seu plano termina em " + fimCobertura.format(DATA)
                     + ". Renove o plano para reservar depois dessa data.");
         }
