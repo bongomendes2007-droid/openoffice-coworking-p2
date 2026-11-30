@@ -39,7 +39,7 @@ public class AcessoController {
     public String inicio(HttpSession session) {
         return sessao.usuario(session)
                 .map(u -> "redirect:" + u.getPaginaInicial())
-                .orElse("redirect:/reservar");
+                .orElse("redirect:/login");
     }
 
     /** Só aceita voltar para o site de reservas (nunca para outro site). */

@@ -25,7 +25,6 @@
             <ul class="navbar-nav me-auto" th:if="${usuarioLogado.perfil.name() == 'MEMBRO'}">
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/membro/painel')} ? 'active'" th:href="@{/membro/painel}"><i class="bi bi-house"></i> Painel</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/membro/agenda')} ? 'active'" th:href="@{/membro/agenda}"><i class="bi bi-calendar3"></i> Agenda</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/reservar}"><i class="bi bi-box"></i> Planta 3D</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/membro/reservas')} ? 'active'" th:href="@{/membro/reservas}"><i class="bi bi-bookmark-check"></i> Reservas</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/membro/plano')} ? 'active'" th:href="@{/membro/plano}"><i class="bi bi-star"></i> Meu plano</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/membro/visitantes')} ? 'active'" th:href="@{/membro/visitantes}"><i class="bi bi-person-badge"></i> Visitantes</a></li>
@@ -42,7 +41,6 @@
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/admin/eventos')} ? 'active'" th:href="@{/admin/eventos}"><i class="bi bi-calendar-event"></i> Eventos</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/admin/visitas')} ? 'active'" th:href="@{/admin/visitas}"><i class="bi bi-person-badge"></i> Visitas</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/admin/relatorios')} ? 'active'" th:href="@{/admin/relatorios}"><i class="bi bi-bar-chart"></i> Relatórios</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/reservar}" target="_blank" rel="noopener"><i class="bi bi-globe2"></i> Site</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${#strings.startsWith(paginaAtual,'/admin/sistema')} ? 'active'" th:href="@{/admin/sistema}"><i class="bi bi-gear"></i> Sistema</a></li>
             </ul>
             <div class="d-flex align-items-center gap-2 usuario-menu">
