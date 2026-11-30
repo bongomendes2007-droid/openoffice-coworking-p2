@@ -68,11 +68,12 @@ public class BaseConhecimento {
 
     public String servicos() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Espaços para reserva (preço por hora):\n");
+        sb.append("Espaços para reserva:\n");
         for (Espaco e : espacos.listarAtivos()) {
             sb.append("- ").append(e.getNome()).append(" (").append(e.getTipo().getDescricao())
                     .append(", até ").append(e.getCapacidade()).append(e.getCapacidade() == 1 ? " pessoa" : " pessoas")
-                    .append("): ").append(Formatador.moeda(e.getPrecoHora())).append("/hora\n");
+                    .append("): ").append(e.getPrecoHora().signum() == 0 ? "incluída nos planos de coworking"
+                            : Formatador.moeda(e.getPrecoHora()) + "/hora").append("\n");
         }
         sb.append("Planos de coworking:\n");
         for (TipoPlano p : TipoPlano.values()) {

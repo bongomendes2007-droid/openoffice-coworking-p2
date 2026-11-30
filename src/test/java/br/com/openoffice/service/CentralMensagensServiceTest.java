@@ -93,4 +93,21 @@ class CentralMensagensServiceTest extends BaseIntegracaoTest {
         assertThat(c.getUltimaMensagem().orElseThrow().getAutor()).isEqualTo(AutorMensagem.SISTEMA);
         assertThat(c.getUltimaMensagem().orElseThrow().getTexto()).contains("confirmada").contains(sala.getNome());
     }
+
+    @Test
+    @DisplayName("Pergunta sobre o horário responde o funcionamento, não a tabela de preços")
+    void horarioDeFuncionamento() {
+        Conversa c = central.receberDoCliente(telefoneNovo(), "Ana", "Qual o horário de vocês?");
+        assertThat(central.buscar(c.getId()).getUltimaMensagem().orElseThrow().getTexto())
+                .contains("horário de atendimento").doesNotContain("R$");
+    }
+
+    @Test
+    @DisplayName("Tabela de preços não mostra R$ 0,00 para estação incluída no plano")
+    void estacaoIncluidaNoPlano() {
+        novoEspaco(TipoEspaco.ESTACAO, 1);
+        Conversa c = central.receberDoCliente(telefoneNovo(), "Bia", "Quanto custa?");
+        assertThat(central.buscar(c.getId()).getUltimaMensagem().orElseThrow().getTexto())
+                .contains("incluída nos planos").doesNotContain("R$ 0,00");
+    }
 }

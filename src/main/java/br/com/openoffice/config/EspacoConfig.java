@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Dados do coworking que mudam de cliente para cliente: nome, endereço, horários e preços
@@ -32,15 +33,27 @@ public class EspacoConfig {
                         @Value("${espaco.preco.endereco-fiscal:119.90}") BigDecimal precoEnderecoFiscal,
                         @Value("${espaco.preco.plano-flexivel:299.90}") BigDecimal precoPlanoFlexivel,
                         @Value("${espaco.informacoes-extras:}") String informacoesExtras) {
-        this.nome = nome;
-        this.sigla = sigla;
-        this.endereco = endereco;
-        this.horario = horario;
-        this.whatsapp = whatsapp;
+        this.nome = corrigirAcentos(nome);
+        this.sigla = corrigirAcentos(sigla);
+        this.endereco = corrigirAcentos(endereco);
+        this.horario = corrigirAcentos(horario);
+        this.whatsapp = corrigirAcentos(whatsapp);
         this.precoEnderecoComercial = precoEnderecoComercial;
         this.precoEnderecoFiscal = precoEnderecoFiscal;
         this.precoPlanoFlexivel = precoPlanoFlexivel;
-        this.informacoesExtras = informacoesExtras;
+        this.informacoesExtras = corrigirAcentos(informacoesExtras);
+    }
+
+    /**
+     * O Spring lê o arquivo .env como ISO-8859-1. Se ele foi salvo em UTF-8 (o padrão dos editores),
+     * "às" chega como "Ã s". Aqui o texto é reconvertido, então os dois formatos funcionam.
+     */
+    static String corrigirAcentos(String texto) {
+        if (texto == null || !(texto.contains("Ã") || texto.contains("Â"))) {
+            return texto;
+        }
+        String convertido = new String(texto.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
+        return convertido.contains("\uFFFD") ? texto : convertido;
     }
 
     public String getNome() {

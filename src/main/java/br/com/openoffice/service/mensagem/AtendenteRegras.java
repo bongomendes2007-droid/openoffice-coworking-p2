@@ -127,7 +127,7 @@ public class AtendenteRegras {
                     + "por Pix ou cartão. Se ainda não tem cadastro, leva 1 minuto. Quer que eu mostre os horários "
                     + "livres de hoje?";
         }
-        if (contem(t, "horario de funcionamento", "funciona", "abre", "fecha", "atendimento")) {
+        if (contem(t, "horario", "funciona", "abre", "fecha", "atendimento", "que horas")) {
             return "Nosso horário de atendimento: " + e.getHorario() + ".";
         }
         if (contem(t, "preco", "valor", "quanto custa", "quanto e", "plano", "mensal", "diaria", "hora")) {
