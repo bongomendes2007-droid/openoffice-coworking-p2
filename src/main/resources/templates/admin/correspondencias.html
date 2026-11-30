@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Correspondências')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container-xl pagina">
+    <div class="cabecalho">
+        <div><h1>Correspondências</h1>
+            <p>Registre em segundos. A empresa é avisada no WhatsApp na hora, com código de retirada.</p></div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/endereco-fiscal}"><i class="bi bi-building"></i> Empresas</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <section class="cartao">
+                <div class="cartao-titulo"><h2>Chegou correspondência</h2></div>
+                <form th:action="@{/admin/endereco-fiscal/correspondencias}" method="post" class="d-flex flex-column gap-3">
+                    <div><label class="form-label" for="empresaId">Empresa</label>
+                        <select class="form-select" id="empresaId" name="empresaId" required>
+                            <option value="" disabled selected>Escolha a empresa</option>
+                            <option th:each="e : ${empresas}" th:value="${e.id}" th:text="${e.razaoSocial}">Empresa</option>
+                        </select></div>
+                    <div><label class="form-label" for="remetente">Remetente</label>
+                        <input class="form-control" id="remetente" name="remetente" list="remetentes" required placeholder="Ex.: Receita Federal">
+                        <datalist id="remetentes">
+                            <option value="Receita Federal"></option>
+                            <option value="Tribunal de Justiça do Piauí"></option>
+                            <option value="Justiça do Trabalho (TRT-22)"></option>
+                            <option value="Prefeitura de Teresina (SEMF)"></option>
+                            <option value="SEFAZ-PI"></option>
+                            <option value="Banco do Brasil"></option>
+                            <option value="Correios (encomenda)"></option>
+                        </datalist></div>
+                    <fieldset><legend class="form-label fs-6">Tipo</legend>
+                        <div class="formas">
+                            <label class="forma" th:each="t, st : ${tipos}">
+                                <input type="radio" name="tipo" th:value="${t}" th:checked="${st.first}">
+                                <span th:text="${t.descricao}">Comum</span></label>
+                        </div>
+                        <div class="form-text">Judicial ou fiscal gera aviso urgente e pede confirmação da empresa.</div>
+                    </fieldset>
+                    <div><label class="form-label" for="observacao">Observação (opcional)</label>
+                        <input class="form-control" id="observacao" name="observacao" placeholder="Ex.: envelope pardo, AR assinado"></div>
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-send-check"></i> Registrar e avisar no WhatsApp</button>
+                </form>
+            </section>
+        </div>
+        <div class="col-lg-8">
+            <section class="cartao mb-3">
+                <div class="cartao-titulo"><h2>Na recepção</h2><span class="selo selo-info" th:text="${#lists.size(pendentes)}">3</span></div>
+                <div th:if="${#lists.isEmpty(pendentes)}" class="vazio"><i class="bi bi-inbox"></i>Nenhuma correspondência aguardando.</div>
+                <div class="d-flex flex-column gap-2" th:unless="${#lists.isEmpty(pendentes)}">
+                    <div th:each="c : ${pendentes}" class="item-correspondencia" th:classappend="${c.urgenteSemConfirmacao} ? 'urgente'">
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                            <div>
+                                <strong th:text="${c.empresaNome}">Empresa</strong>
+                                <div class="small"><span th:text="'De ' + ${c.remetente}">De</span>
+                                    · <span th:text="'recebida ' + ${@fmt.dataHora(c.recebidaEm)}">data</span>
+                                    · <span th:text="'na recepção há ' + ${@fmt.duracao(c.getTempoNaRecepcao(agora))}">tempo</span></div>
+                                <div class="small text-secondary" th:if="${!#strings.isEmpty(c.observacao)}" th:text="${c.observacao}">obs</div>
+                            </div>
+                            <div class="d-flex gap-1 flex-wrap align-items-start">
+                                <span class="selo" th:classappend="${c.tipo.classeSelo}" th:text="${c.tipo.descricao}">Comum</span>
+                                <span class="selo" th:classappend="${c.status.classeSelo}" th:text="${c.status.descricao}">Avisada</span>
+                            </div>
+                        </div>
+                        <div class="small text-secondary mt-1">
+                            <span th:text="'Avisada no WhatsApp ' + ${@fmt.dataHora(c.avisadaEm)} + (${c.avisosEnviados > 1} ? ' (' + ${c.avisosEnviados} + ' avisos)' : '')">aviso</span>
+                            <span th:if="${c.confirmadaEm != null}" th:text="' · confirmada ' + ${@fmt.dataHora(c.confirmadaEm)}">conf</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-2 align-items-end">
+                            <form class="form-retirada" th:action="@{/admin/endereco-fiscal/correspondencias/{id}/retirada(id=${c.id})}" method="post">
+                                <input class="form-control form-control-sm campo-curto" name="codigo" placeholder="Código" required inputmode="numeric" maxlength="4" th:attr="aria-label='Código de retirada de ' + ${c.empresaNome}">
+                                <input class="form-control form-control-sm campo-quem" name="quem" placeholder="Quem está retirando" required th:attr="aria-label='Quem retira para ' + ${c.empresaNome}">
+                                <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-box-seam"></i> Retirada</button>
+                            </form>
+                            <form th:action="@{/admin/endereco-fiscal/correspondencias/{id}/digitalizar(id=${c.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-file-earmark-pdf"></i> Digitalizada</button></form>
+                            <form th:if="${c.status.name() == 'AVISADA'}" th:action="@{/admin/endereco-fiscal/correspondencias/{id}/reavisar(id=${c.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-warning" type="submit"><i class="bi bi-arrow-repeat"></i> Reavisar</button></form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="cartao">
+                <div class="cartao-titulo"><h2>Histórico</h2></div>
+                <div class="tabela-rolavel">
+                    <table class="table table-sm">
+                        <thead><tr><th>Empresa</th><th>Remetente</th><th>Recebida</th><th>Avisada</th><th>Finalizada</th><th>Situação</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${historico}">
+                            <td th:text="${c.empresaNome}">Empresa</td><td th:text="${c.remetente}">Rem</td>
+                            <td th:text="${@fmt.dataHora(c.recebidaEm)}">d</td>
+                            <td th:text="${c.avisadaEm != null} ? ${@fmt.dataHora(c.avisadaEm)} : '-'">d</td>
+                            <td th:text="${c.finalizadaEm != null} ? ${@fmt.dataHora(c.finalizadaEm)} : '-'">d</td>
+                            <td><span class="selo" th:classappend="${c.status.classeSelo}" th:text="${c.status.descricao}">ok</span>
+                                <span class="small text-secondary" th:if="${c.retiradaPor != null}" th:text="'por ' + ${c.retiradaPor}">por</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(historico)}"><td colspan="6" class="text-secondary">Sem histórico ainda.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

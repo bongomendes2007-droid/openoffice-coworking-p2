@@ -19,6 +19,8 @@ import br.com.openoffice.service.dto.AgendaDia;
 import br.com.openoffice.service.dto.ResultadoCancelamento;
 import br.com.openoffice.service.dto.SolicitacaoReserva;
 import br.com.openoffice.util.Dinheiro;
+import br.com.openoffice.service.mensagem.AvisoReserva;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -53,15 +55,18 @@ public class ReservaService {
     private final NotificacaoService notificacoes;
     private final AuditoriaService auditoria;
     private final Clock relogio;
+    private final ApplicationEventPublisher eventos;
 
     public ReservaService(ReservaRepository reservas, EspacoService espacos, FinanceiroService financeiro,
-                          NotificacaoService notificacoes, AuditoriaService auditoria, Clock relogio) {
+                          NotificacaoService notificacoes, AuditoriaService auditoria, Clock relogio,
+                          ApplicationEventPublisher eventos) {
         this.reservas = reservas;
         this.espacos = espacos;
         this.financeiro = financeiro;
         this.notificacoes = notificacoes;
         this.auditoria = auditoria;
         this.relogio = relogio;
+        this.eventos = eventos;
     }
 
     /** Valida o pedido e devolve o valor calculado, sem gravar nada (usado na tela de resumo). */
@@ -88,6 +93,7 @@ public class ReservaService {
             reservas.salvar(reserva);
         });
         auditoria.registrar(membro.getEmail(), "Reserva " + reserva.getId() + " criada: " + reserva.getDescricaoCobranca());
+        eventos.publishEvent(new AvisoReserva(reserva, AvisoReserva.Tipo.CONFIRMADA, null));
         return reserva;
     }
 
@@ -196,6 +202,7 @@ public class ReservaService {
                 + (motivo == null || motivo.isBlank() ? "" : " Motivo: " + motivo.trim());
         notificacoes.notificar(reserva.getMembroId(), texto);
         auditoria.registrar("admin", "Reserva " + reservaId + " cancelada pela administração");
+        eventos.publishEvent(new AvisoReserva(reserva, AvisoReserva.Tipo.CANCELADA_PELA_ADMINISTRACAO, motivo));
     }
 
     private ResultadoCancelamento calcularCancelamento(Reserva reserva) {

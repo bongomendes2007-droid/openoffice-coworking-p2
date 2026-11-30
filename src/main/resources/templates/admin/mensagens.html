@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mensagens')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container-xl pagina">
+    <div class="cabecalho">
+        <div><h1>Mensagens</h1>
+            <p>Todas as conversas de WhatsApp num lugar só: clientes, atendente IA, equipe e avisos automáticos.</p></div>
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+            <span class="selo" th:classappend="${iaConectada} ? 'selo-ok' : 'selo-alerta'">
+                <i class="bi bi-robot"></i> <span th:text="${iaConectada} ? 'IA conectada' : 'IA em modo regras'">IA</span></span>
+            <span class="selo" th:classappend="${whatsappConectado} ? 'selo-ok' : 'selo-neutro'">
+                <i class="bi bi-whatsapp"></i> <span th:text="${whatsappConectado} ? 'WhatsApp oficial conectado' : 'WhatsApp em demonstração'">WA</span></span>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/whatsapp}" target="_blank" rel="noopener"><i class="bi bi-phone"></i> Abrir simulador</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="caixa-mensagens" th:attr="data-versao=${versao}">
+        <aside class="lista-conversas" aria-label="Conversas">
+            <div class="filtros-conversa">
+                <a th:each="f : ${ {'todas','nao-lidas','atencao','leads','empresas'} }"
+                   th:href="@{/admin/mensagens(filtro=${f}, c=${aberta != null ? aberta.id : null})}"
+                   th:classappend="${filtro == f} ? 'ativo'"
+                   th:text="${f == 'todas' ? 'Todas' : f == 'nao-lidas' ? 'Não lidas' : f == 'atencao' ? 'Precisam de você (' + totalAtencao + ')' : f == 'leads' ? 'Novos contatos' : 'Endereço fiscal'}">Todas</a>
+            </div>
+            <div th:if="${#lists.isEmpty(conversas)}" class="vazio"><i class="bi bi-chat"></i>Nenhuma conversa aqui.</div>
+            <a th:each="c : ${conversas}" class="item-conversa"
+               th:classappend="${aberta != null and aberta.id == c.id} ? 'aberta'"
+               th:href="@{/admin/mensagens(c=${c.id}, filtro=${filtro})}">
+                <span class="avatar" th:text="${c.iniciais}">AB</span>
+                <span class="item-corpo">
+                    <span class="item-linha">
+                        <strong th:text="${c.nome}">Nome</strong>
+                        <small class="text-secondary" th:text="${c.atualizadaEm == null} ? '' : (${c.atualizadaEm.toLocalDate().equals(hoje)} ? ${@fmt.hora(c.atualizadaEm)} : ${@fmt.data(c.atualizadaEm)})">10:00</small>
+                    </span>
+                    <span class="item-linha">
+                        <span class="previa" th:text="${c.previa}">prévia</span>
+                        <span th:if="${c.naoLidas > 0}" class="badge rounded-pill bg-success" th:text="${c.naoLidas}">1</span>
+                    </span>
+                    <span class="item-linha justify-content-start gap-1">
+                        <span class="selo" th:classappend="${c.origem.classeSelo}" th:text="${c.origem.descricao}">Lead</span>
+                        <span th:if="${c.precisaAtencao != null}" class="selo selo-erro"><i class="bi bi-flag-fill"></i> atenção</span>
+                        <span th:unless="${c.iaAtiva}" class="selo selo-neutro"><i class="bi bi-person"></i> equipe</span>
+                    </span>
+                </span>
+            </a>
+        </aside>
+
+        <section class="conversa" th:if="${aberta == null}">
+            <div class="vazio my-auto"><i class="bi bi-whatsapp"></i>Escolha uma conversa à esquerda.<br>
+                <small>Dica: abra o <a th:href="@{/whatsapp}" target="_blank" rel="noopener">simulador</a> no celular e mande uma mensagem como se fosse um cliente.</small></div>
+        </section>
+
+        <section class="conversa" th:if="${aberta != null}">
+            <header class="conversa-topo">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="avatar" th:text="${aberta.iniciais}">AB</span>
+                    <div>
+                        <strong th:text="${aberta.nome}">Nome</strong>
+                        <div class="small text-secondary">
+                            <span th:text="${aberta.telefoneFormatado}">(86)</span> ·
+                            <span th:text="${aberta.origem.descricao}">Lead</span>
+                            <a th:if="${aberta.origem.name() == 'EMPRESA'}" th:href="@{/admin/endereco-fiscal/empresas/{id}(id=${aberta.referenciaId})}"> · ver empresa</a>
+                            <a th:if="${aberta.origem.name() == 'MEMBRO'}" th:href="@{/admin/membros/{id}(id=${aberta.referenciaId})}"> · ver membro</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <form th:if="${aberta.precisaAtencao != null}" th:action="@{/admin/mensagens/{id}/resolver(id=${aberta.id})}" method="post">
+                        <input type="hidden" name="filtro" th:value="${filtro}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-check2"></i> Marcar como resolvida</button>
+                    </form>
+                    <form th:action="@{/admin/mensagens/{id}/ia(id=${aberta.id})}" method="post">
+                        <input type="hidden" name="filtro" th:value="${filtro}">
+                        <input type="hidden" name="ativar" th:value="${!aberta.iaAtiva}">
+                        <button class="btn btn-sm" type="submit" th:classappend="${aberta.iaAtiva} ? 'btn-outline-secondary' : 'btn-primary'">
+                            <i class="bi" th:classappend="${aberta.iaAtiva} ? 'bi-pause-circle' : 'bi-robot'"></i>
+                            <span th:text="${aberta.iaAtiva} ? 'Pausar IA e assumir' : 'Devolver para a IA'">IA</span>
+                        </button>
+                    </form>
+                </div>
+            </header>
+            <div th:if="${aberta.precisaAtencao != null}" class="faixa-atencao"><i class="bi bi-flag-fill"></i>
+                <span th:text="${aberta.precisaAtencao}">motivo</span></div>
+            <div class="mensagens" id="mensagens">
+                <div th:each="m : ${aberta.mensagens}" class="bolha" th:classappend="${m.autor.name() == 'CLIENTE'} ? 'entrada' : ('saida autor-' + ${#strings.toLowerCase(m.autor.name())})">
+                    <span class="bolha-autor" th:unless="${m.autor.name() == 'CLIENTE'}" th:text="${m.autor.descricao}">IA</span>
+                    <span class="bolha-texto" th:text="${m.texto}">texto</span>
+                    <span class="bolha-hora" th:text="${@fmt.dataHora(m.enviadaEm)}">10:00</span>
+                </div>
+                <div th:if="${digitando}" class="bolha saida autor-ia digitando"><span class="bolha-autor">Atendente IA</span>digitando...</div>
+            </div>
+            <form class="responder" th:action="@{/admin/mensagens/{id}/responder(id=${aberta.id})}" method="post">
+                <input type="hidden" name="filtro" th:value="${filtro}">
+                <label class="visually-hidden" for="texto">Mensagem</label>
+                <textarea class="form-control" id="texto" name="texto" rows="2" required
+                          th:placeholder="${aberta.iaAtiva} ? 'Responder como equipe (a IA pausa nesta conversa)' : 'Responder como equipe'"></textarea>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Enviar</button>
+            </form>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    (function () {
+        // Negrito do WhatsApp: *texto* vira <strong>texto</strong> (o conteúdo já vem escapado pelo servidor).
+        document.querySelectorAll('.bolha-texto').forEach(function (el) {
+            el.innerHTML = el.innerHTML.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+        });
+        const lista = document.getElementById('mensagens');
+        if (lista) { lista.scrollTop = lista.scrollHeight; }
+        const caixa = document.querySelector('.caixa-mensagens');
+        const versaoAtual = caixa ? caixa.dataset.versao : null;
+        const campo = document.getElementById('texto');
+        setInterval(async function () {
+            if (campo && campo.value.trim() !== '') { return; }
+            try {
+                const r = await fetch('/admin/mensagens/versao', {headers: {'Accept': 'application/json'}});
+                if (!r.ok) { return; }
+                const dados = await r.json();
+                if (String(dados.versao) !== String(versaoAtual)) { location.reload(); }
+            } catch (e) { /* sem conexão: tenta de novo no próximo ciclo */ }
+        }, 3000);
+    })();
+</script>
+</body>
+</html>

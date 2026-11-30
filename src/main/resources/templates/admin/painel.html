@@ -38,6 +38,30 @@
         </div></div>
     </div>
 
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="cartao h-100 painel-faixa">
+            <div class="rotulo"><i class="bi bi-whatsapp"></i> Mensagens não lidas</div>
+            <div class="numero" th:text="${mensagensNaoLidas}">3</div>
+            <a class="small" th:href="@{/admin/mensagens(filtro='nao-lidas')}">Abrir central</a>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cartao h-100 painel-faixa" th:classappend="${conversasAtencao > 0} ? 'cartao-alerta'">
+            <div class="rotulo">Conversas que precisam de você</div>
+            <div class="numero" th:text="${conversasAtencao}">1</div>
+            <a class="small" th:href="@{/admin/mensagens(filtro='atencao')}">Ver conversas</a>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cartao h-100 painel-faixa">
+            <div class="rotulo"><i class="bi bi-envelope-paper"></i> Correspondências na recepção</div>
+            <div class="numero" th:text="${resumoFiscal.correspondenciasPendentes}">4</div>
+            <div class="small" th:classappend="${resumoFiscal.urgentesSemConfirmacao > 0} ? 'text-danger' : 'text-secondary'"
+                 th:text="${resumoFiscal.urgentesSemConfirmacao} + ' urgente(s) sem confirmação'">0</div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cartao h-100 painel-faixa">
+            <div class="rotulo">Endereço fiscal</div>
+            <div class="numero" th:text="${@fmt.moeda(resumoFiscal.receitaMensal)}">R$</div>
+            <a class="small" th:href="@{/admin/endereco-fiscal}" th:text="${resumoFiscal.empresasNoEndereco} + ' empresas · ver detalhes'">empresas</a>
+        </div></div>
+    </div>
+
     <section class="cartao mb-3">
         <div class="cartao-titulo">
             <h2 th:text="'Ocupação · ' + ${@fmt.diaSemana(agenda.data)}">Ocupação</h2>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${empresa.razaoSocial})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container-xl pagina">
+    <div class="cabecalho">
+        <div><h1 th:text="${empresa.razaoSocial}">Empresa</h1>
+            <p><span th:text="${empresa.cnpj}">cnpj</span> · <span th:text="${empresa.plano.descricao}">plano</span></p></div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/endereco-fiscal}"><i class="bi bi-arrow-left"></i> Empresas</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <section class="cartao">
+                <div class="cartao-titulo"><h2>Dados</h2><span class="selo" th:classappend="${empresa.status.classeSelo}" th:text="${empresa.status.descricao}">Ativa</span></div>
+                <dl class="resumo-valores">
+                    <dt>Responsável</dt><dd th:text="${empresa.responsavel}">Nome</dd>
+                    <dt>WhatsApp</dt><dd th:text="${empresa.whatsapp}">tel</dd>
+                    <dt>E-mail</dt><dd th:text="${#strings.isEmpty(empresa.email)} ? '-' : ${empresa.email}">email</dd>
+                    <dt>Mensalidade</dt><dd th:text="${@fmt.moeda(empresa.mensalidade)}">R$</dd>
+                    <dt>Vencimento</dt><dd th:text="'dia ' + ${empresa.diaVencimento}">10</dd>
+                    <dt>Pago até</dt><dd th:text="${@fmt.data(empresa.pagoAte)}">data</dd>
+                    <dt>Cliente desde</dt><dd th:text="${@fmt.data(empresa.inicio)}">data</dd>
+                </dl>
+            </section>
+        </div>
+        <div class="col-lg-8">
+            <section class="cartao">
+                <div class="cartao-titulo"><h2>Correspondências</h2><span class="selo selo-info" th:text="${#lists.size(correspondencias)}">3</span></div>
+                <div class="tabela-rolavel">
+                    <table class="table table-sm">
+                        <thead><tr><th>Remetente</th><th>Tipo</th><th>Recebida</th><th>Avisada</th><th>Situação</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${correspondencias}">
+                            <td th:text="${c.remetente}">rem</td>
+                            <td><span class="selo" th:classappend="${c.tipo.classeSelo}" th:text="${c.tipo.descricao}">tipo</span></td>
+                            <td th:text="${@fmt.dataHora(c.recebidaEm)}">d</td>
+                            <td th:text="${c.avisadaEm != null} ? ${@fmt.dataHora(c.avisadaEm)} : '-'">d</td>
+                            <td><span class="selo" th:classappend="${c.status.classeSelo}" th:text="${c.status.descricao}">ok</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(correspondencias)}"><td colspan="5" class="text-secondary">Nenhuma correspondência ainda.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

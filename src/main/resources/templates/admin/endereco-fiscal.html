@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Endereço fiscal')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container-xl pagina">
+    <div class="cabecalho">
+        <div><h1>Endereço fiscal</h1>
+            <p>Empresas que usam o endereço do espaço, mensalidades e correspondências.</p></div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" th:href="@{/admin/endereco-fiscal/correspondencias}"><i class="bi bi-envelope-plus"></i> Registrar correspondência</a>
+            <a class="btn btn-outline-primary" href="#nova-empresa"><i class="bi bi-building-add"></i> Nova empresa</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="cartao h-100">
+            <div class="rotulo">Empresas no endereço</div>
+            <div class="numero" th:text="${resumo.empresasNoEndereco}">8</div>
+            <div class="small text-secondary" th:text="${resumo.inadimplentes} + ' inadimplentes · ' + ${resumo.emDesligamento} + ' em desligamento'">1</div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cartao h-100">
+            <div class="rotulo">Receita recorrente</div>
+            <div class="numero" th:text="${@fmt.moeda(resumo.receitaMensal)}">R$</div>
+            <div class="small text-secondary">por mês, somando as mensalidades</div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cartao h-100">
+            <div class="rotulo">Aguardando retirada</div>
+            <div class="numero" th:text="${resumo.correspondenciasPendentes}">5</div>
+            <a class="small" th:href="@{/admin/endereco-fiscal/correspondencias}">Ver correspondências</a>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cartao h-100" th:classappend="${resumo.urgentesSemConfirmacao > 0} ? 'cartao-alerta'">
+            <div class="rotulo">Urgentes sem confirmação</div>
+            <div class="numero" th:text="${resumo.urgentesSemConfirmacao}">1</div>
+            <div class="small text-secondary" th:text="${resumo.avisosNoMes} + ' avisos automáticos no mês'">avisos</div>
+        </div></div>
+    </div>
+
+    <section class="cartao mb-3">
+        <div class="cartao-titulo"><h2>Empresas</h2><span class="selo selo-info" th:text="${#lists.size(empresas)}">8</span></div>
+        <div class="tabela-rolavel">
+            <table class="table">
+                <thead><tr><th>Empresa</th><th>Plano</th><th>Responsável</th><th class="num">Mensalidade</th><th>Pago até</th><th>Situação</th><th class="num">Na recepção</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${empresas}">
+                    <td><a th:href="@{/admin/endereco-fiscal/empresas/{id}(id=${e.id})}" th:text="${e.razaoSocial}">Empresa</a>
+                        <div class="small text-secondary" th:text="${e.cnpj}">cnpj</div></td>
+                    <td class="small" th:text="${e.plano.descricao}">Fiscal</td>
+                    <td><span th:text="${e.responsavel}">Nome</span><div class="small text-secondary" th:text="${e.whatsapp}">tel</div></td>
+                    <td class="num" th:text="${@fmt.moeda(e.mensalidade)}">R$</td>
+                    <td th:text="${@fmt.data(e.pagoAte)}">data</td>
+                    <td><span class="selo" th:classappend="${e.status.classeSelo}" th:text="${e.status.descricao}">Ativa</span>
+                        <div th:if="${e.diasEmAtraso(hoje) > 0}" class="small text-danger" th:text="${e.diasEmAtraso(hoje)} + ' dias em atraso'">atraso</div></td>
+                    <td class="num" th:text="${pendentesPorEmpresa.getOrDefault(e.id, 0L)}">0</td>
+                    <td class="text-end">
+                        <div class="d-flex gap-1 justify-content-end" th:if="${e.status.noEndereco}">
+                            <form th:action="@{/admin/endereco-fiscal/empresas/{id}/pagamento(id=${e.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-success" type="submit" title="Registrar pagamento"><i class="bi bi-cash-coin"></i></button></form>
+                            <form th:action="@{/admin/endereco-fiscal/empresas/{id}/cobrar(id=${e.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" title="Enviar lembrete de cobrança no WhatsApp"><i class="bi bi-bell"></i></button></form>
+                            <form th:if="${e.status.name() != 'EM_DESLIGAMENTO'}" th:action="@{/admin/endereco-fiscal/empresas/{id}/desligamento(id=${e.id})}" method="post"
+                                  onsubmit="return confirm('Iniciar o desligamento? A empresa recebe o comunicado com o prazo para trocar o endereço do CNPJ.');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Iniciar desligamento"><i class="bi bi-box-arrow-right"></i></button></form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cartao" id="nova-empresa">
+        <div class="cartao-titulo"><h2>Nova empresa</h2><span class="small text-secondary">A empresa recebe as boas-vindas no WhatsApp na hora</span></div>
+        <form th:action="@{/admin/endereco-fiscal/empresas}" method="post" class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="razaoSocial">Razão social</label>
+                <input class="form-control" id="razaoSocial" name="razaoSocial" required></div>
+            <div class="col-md-6"><label class="form-label" for="cnpj">CNPJ</label>
+                <input class="form-control" id="cnpj" name="cnpj" required placeholder="00.000.000/0000-00" inputmode="numeric"></div>
+            <div class="col-md-4"><label class="form-label" for="responsavel">Responsável</label>
+                <input class="form-control" id="responsavel" name="responsavel" required></div>
+            <div class="col-md-4"><label class="form-label" for="whatsapp">WhatsApp do responsável</label>
+                <input class="form-control" id="whatsapp" name="whatsapp" required placeholder="(86) 99999-9999" inputmode="tel"></div>
+            <div class="col-md-4"><label class="form-label" for="email">E-mail</label>
+                <input class="form-control" id="email" name="email" type="email"></div>
+            <div class="col-md-8"><label class="form-label" for="plano">Plano</label>
+                <select class="form-select" id="plano" name="plano">
+                    <option th:each="p : ${planos}" th:value="${p}" th:selected="${p.name() == 'FISCAL'}"
+                            th:text="${p.descricao} + ' · ' + ${@fmt.moeda(precos.get(p))} + '/mês'">Fiscal</option>
+                </select></div>
+            <div class="col-md-4"><label class="form-label" for="diaVencimento">Dia do vencimento</label>
+                <input class="form-control" id="diaVencimento" name="diaVencimento" type="number" min="1" max="28" value="10"></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Cadastrar empresa</button></div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

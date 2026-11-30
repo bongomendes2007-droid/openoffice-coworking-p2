@@ -36,10 +36,14 @@ public class AdminPainelController {
     private final AuditoriaService auditoria;
     private final ArmazenamentoJson armazenamento;
     private final Clock relogio;
+    private final br.com.openoffice.service.EnderecoFiscalService enderecoFiscal;
+    private final br.com.openoffice.service.mensagem.CentralMensagensService central;
 
     public AdminPainelController(MembroService membros, ReservaService reservas, VisitanteService visitantes,
                                  EventoService eventos, FinanceiroService financeiro, AuditoriaService auditoria,
-                                 ArmazenamentoJson armazenamento, Clock relogio) {
+                                 ArmazenamentoJson armazenamento, Clock relogio,
+                                 br.com.openoffice.service.EnderecoFiscalService enderecoFiscal,
+                                 br.com.openoffice.service.mensagem.CentralMensagensService central) {
         this.membros = membros;
         this.reservas = reservas;
         this.visitantes = visitantes;
@@ -48,6 +52,8 @@ public class AdminPainelController {
         this.auditoria = auditoria;
         this.armazenamento = armazenamento;
         this.relogio = relogio;
+        this.enderecoFiscal = enderecoFiscal;
+        this.central = central;
     }
 
     @GetMapping("/painel")
@@ -74,6 +80,8 @@ public class AdminPainelController {
         model.addAttribute("seguinte", dia.plusDays(1));
         model.addAttribute("auditoria", auditoria.ultimas(8));
         model.addAttribute("avisosSistema", armazenamento.getAvisos());
+        model.addAttribute("resumoFiscal", enderecoFiscal.resumo());
+        model.addAttribute("conversasAtencao", central.precisandoAtencao());
         return "admin/painel";
     }
 }

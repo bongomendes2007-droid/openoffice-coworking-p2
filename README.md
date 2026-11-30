@@ -17,6 +17,19 @@ O **relatório final** está em [`docs/Relatorio_Final_P2.pdf`](docs/Relatorio_F
 
 ---
 
+## Novidades: tudo em um só sistema
+
+Além de espaços, reservas, planos, eventos e relatórios, o sistema agora reúne o que normalmente fica espalhado entre WhatsApp, planilha e CRM:
+
+- **Central de mensagens** (`/admin/mensagens`): todas as conversas de WhatsApp num lugar só, com filtros (não lidas, precisam de você, novos contatos, endereço fiscal). A recepção responde pelo sistema, pausa a IA numa conversa e devolve quando quiser.
+- **Atendente IA 24h**: responde preços, planos, horários livres (lidos da agenda real), endereço fiscal e correspondências pendentes. Pedidos de visita ou de "falar com alguém" sinalizam a conversa para a equipe. Sem chave da Anthropic, responde por regras com os mesmos dados.
+- **Avisos automáticos**: reserva confirmada ou cancelada, correspondência recebida, cobrança e desligamento chegam no WhatsApp do cliente.
+- **Endereço fiscal** (`/admin/endereco-fiscal`): empresas domiciliadas, mensalidade, inadimplência e processo de desligamento com prazo.
+- **Correspondências** (`/admin/endereco-fiscal/correspondencias`): registro em segundos, aviso no WhatsApp com código de retirada, alerta para correspondência judicial ou fiscal, confirmação de leitura quando a empresa responde e histórico com data e hora de cada etapa.
+- **Simulador do WhatsApp** (`/whatsapp`): para demonstrar o atendimento sem a conta da Meta. Em produção, as mensagens chegam pelo webhook oficial (`/webhook/whatsapp`).
+
+O nome, o endereço e os preços do coworking são configurados no `.env` (veja `.env.example`).
+
 ## 1. Como executar
 
 ### Requisitos

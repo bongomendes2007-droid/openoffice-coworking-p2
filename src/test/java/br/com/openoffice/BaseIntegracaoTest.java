@@ -21,7 +21,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 @SpringBootTest(properties = {
         "openoffice.data-dir=target/dados-teste/${random.uuid}",
         "openoffice.dados-demonstracao=false",
-        "openoffice.relogio-fixo=2026-11-02T10:00"
+        "openoffice.relogio-fixo=2026-11-02T10:00",
+        "ia.chave=",
+        "whatsapp.token=",
+        "mensagens.resposta-assincrona=false"
 })
 public abstract class BaseIntegracaoTest {
 

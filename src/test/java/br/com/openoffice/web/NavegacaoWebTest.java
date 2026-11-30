@@ -32,6 +32,7 @@ class NavegacaoWebTest extends BaseIntegracaoTest {
     void exigeLogin() throws Exception {
         mvc.perform(get("/membro/painel")).andExpect(redirectedUrl("/login?expirou"));
         mvc.perform(get("/admin/painel")).andExpect(redirectedUrl("/login?expirou"));
+        mvc.perform(get("/admin/mensagens")).andExpect(redirectedUrl("/login?expirou"));
     }
 
     @Test
@@ -48,6 +49,9 @@ class NavegacaoWebTest extends BaseIntegracaoTest {
         MockHttpSession sessao = login("admin@openoffice.com", "admin123");
         mvc.perform(get("/admin/painel").session(sessao)).andExpect(status().isOk());
         mvc.perform(get("/admin/relatorios").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/admin/mensagens").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/admin/endereco-fiscal").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/admin/endereco-fiscal/correspondencias").session(sessao)).andExpect(status().isOk());
         mvc.perform(get("/membro/painel").session(sessao)).andExpect(status().isForbidden());
     }
 

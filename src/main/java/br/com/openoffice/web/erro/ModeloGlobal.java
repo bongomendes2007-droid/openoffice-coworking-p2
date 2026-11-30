@@ -19,11 +19,36 @@ public class ModeloGlobal {
     private final Sessao sessao;
     private final NotificacaoService notificacoes;
     private final Clock relogio;
+    private final br.com.openoffice.config.EspacoConfig espaco;
+    private final br.com.openoffice.service.mensagem.CentralMensagensService central;
 
-    public ModeloGlobal(Sessao sessao, NotificacaoService notificacoes, Clock relogio) {
+    public ModeloGlobal(Sessao sessao, NotificacaoService notificacoes, Clock relogio,
+                        br.com.openoffice.config.EspacoConfig espaco,
+                        br.com.openoffice.service.mensagem.CentralMensagensService central) {
         this.sessao = sessao;
         this.notificacoes = notificacoes;
         this.relogio = relogio;
+        this.espaco = espaco;
+        this.central = central;
+    }
+
+    @ModelAttribute("nomeEspaco")
+    public String nomeEspaco() {
+        return espaco.getNome();
+    }
+
+    @ModelAttribute("siglaEspaco")
+    public String siglaEspaco() {
+        return espaco.getSigla();
+    }
+
+    /** Mensagens de WhatsApp não lidas (só para a recepção/administração). */
+    @ModelAttribute("mensagensNaoLidas")
+    public int mensagensNaoLidas(HttpServletRequest request) {
+        return sessao.usuario(request.getSession(false))
+                .filter(u -> u.getPerfil() == br.com.openoffice.enums.Perfil.ADMIN)
+                .map(u -> central.totalNaoLidas())
+                .orElse(0);
     }
 
     @ModelAttribute("usuarioLogado")
